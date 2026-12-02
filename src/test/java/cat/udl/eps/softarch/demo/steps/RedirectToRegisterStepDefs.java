@@ -10,6 +10,8 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -76,7 +78,10 @@ public class RedirectToRegisterStepDefs {
 
     @And("I am not registered for the event titled {string}")
     public void iAmNotRegisteredForTheEvent(String title) {
-        assertTrue(eventTitled(title).getParticipants().isEmpty(), "Nobody should be registered for " + title);
+        // Participants are lazy, so they are read inside a transaction
+        TransactionTemplate transaction = new TransactionTemplate(stepDefs.wac.getBean(PlatformTransactionManager.class));
+        Boolean empty = transaction.execute(status -> eventTitled(title).getParticipants().isEmpty());
+        assertTrue(Boolean.TRUE.equals(empty), "Nobody should be registered for " + title);
     }
 
     private Event eventTitled(String title) {

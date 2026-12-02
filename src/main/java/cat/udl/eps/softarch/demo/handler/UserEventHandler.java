@@ -1,7 +1,6 @@
 package cat.udl.eps.softarch.demo.handler;
 
 import cat.udl.eps.softarch.demo.domain.User;
-import cat.udl.eps.softarch.demo.repository.UserRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
@@ -30,11 +29,9 @@ public class UserEventHandler {
 
     final Logger logger = LoggerFactory.getLogger(User.class);
 
-    final UserRepository userRepository;
     final Validator validator;
 
-    public UserEventHandler(UserRepository userRepository, Validator validator) {
-        this.userRepository = userRepository;
+    public UserEventHandler(Validator validator) {
         this.validator = validator;
     }
 
@@ -42,6 +39,7 @@ public class UserEventHandler {
     public void handleUserPreCreate(User user) {
         user.setAdmin(false);
         logger.info("Before creating: {}", user.toString());
+        encodeNewPassword(user);
     }
 
     @HandleBeforeSave
@@ -88,14 +86,11 @@ public class UserEventHandler {
     @HandleAfterCreate
     public void handleUserPostCreate(User user) {
         logger.info("After creating: {}", user.toString());
-        user.encodePassword();
-        userRepository.save(user);
     }
 
     @HandleAfterSave
     public void handleUserPostSave(User user) {
         logger.info("After updating: {}", user.toString());
-        userRepository.save(user);
     }
 
     @HandleAfterDelete
