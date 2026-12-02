@@ -78,6 +78,31 @@ Feature: Edit event
     Then The response code is 200
     And the event titled "Welcome picnic" is in subcategory "Meetups"
 
+  Scenario: The owner replaces an event without a creator and keeps the stored one
+    Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
+    And an event titled "Welcome picnic" exists and is owned by "amina"
+    And I login as "amina" with password "password"
+    When I replace the event titled "Welcome picnic" without a creator
+    Then The response code is 200
+    And the event titled "Welcome picnic" is owned by "amina"
+
+  Scenario: Naming another creator in a replacement does not give the event away
+    Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
+    And There is a registered user with username "luca" and password "password" and email "luca@sample.app"
+    And an event titled "Welcome picnic" exists and is owned by "amina"
+    And I login as "amina" with password "password"
+    When I replace the event titled "Welcome picnic" naming "luca" as creator
+    Then The response code is 200
+    And the event titled "Welcome picnic" is owned by "amina"
+
+  Scenario: A student cannot replace another student's event without a creator
+    Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
+    And There is a registered user with username "luca" and password "password" and email "luca@sample.app"
+    And an event titled "Welcome picnic" exists and is owned by "amina"
+    And I login as "luca" with password "password"
+    When I replace the event titled "Welcome picnic" without a creator
+    Then The response code is 404
+
   Scenario: The owner updates an event without changing its subcategory
     Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
     And an event titled "Welcome picnic" exists and is owned by "amina"

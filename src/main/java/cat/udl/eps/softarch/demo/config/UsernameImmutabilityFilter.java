@@ -46,8 +46,7 @@ public class UsernameImmutabilityFilter extends OncePerRequestFilter {
 
         // The body is read here, so it is cached for the handlers that run after this filter
         byte[] body = request.getInputStream().readAllBytes();
-        JsonNode requested = requestedUsername(body);
-        if (requested != null && requested.isString() && !requested.stringValue().equals(targetUsername)) {
+        if (changesIdentity(body, targetUsername)) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.getWriter().write("{\"message\":\"Username cannot be changed\"}");
@@ -70,13 +69,23 @@ public class UsernameImmutabilityFilter extends OncePerRequestFilter {
         return HttpMethod.PUT.matches(request.getMethod()) || HttpMethod.PATCH.matches(request.getMethod());
     }
 
-    private JsonNode requestedUsername(byte[] body) {
+    private boolean changesIdentity(byte[] body, String targetUsername) {
+        JsonNode tree;
         try {
-            return objectMapper.readTree(body).get("username");
+            tree = objectMapper.readTree(body);
         } catch (JacksonException e) {
             // Malformed bodies are left for Spring Data REST to reject
-            return null;
+            return false;
         }
+        // The username is the primary key, so both "username" and "id" must name the target user as a string
+        return differs(tree.get("username"), targetUsername) || differs(tree.get("id"), targetUsername);
+    }
+
+    private static boolean differs(JsonNode field, String targetUsername) {
+        if (field == null) {
+            return false;
+        }
+        return !field.isString() || !field.stringValue().equals(targetUsername);
     }
 
     private static final class CachedBodyRequest extends HttpServletRequestWrapper {

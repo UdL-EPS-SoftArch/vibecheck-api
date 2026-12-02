@@ -41,7 +41,16 @@ public class EventEventHandler {
 
     @HandleBeforeSave
     public void handleEventPreSave(Event event) {
-        ensureOwner(event);
+        String storedCreator = persistedCreatorId(event.getId());
+        if (storedCreator == null) {
+            throw new ResourceNotFoundException("Event not found");
+        }
+        ensureOwner(storedCreator);
+        if (event.getCreator() == null) {
+            event.setCreator(persistedCreator(storedCreator));
+        } else if (!storedCreator.equals(event.getCreator().getUsername())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The creator of an event cannot be changed");
+        }
         LocalDateTime newDateTime = event.getDateTime();
         if (newDateTime != null && !newDateTime.equals(persistedDateTime(event.getId()))) {
             ensureFuture(newDateTime);
@@ -50,7 +59,7 @@ public class EventEventHandler {
 
     @HandleBeforeDelete
     public void handleEventPreDelete(Event event) {
-        ensureOwner(event);
+        ensureOwner(event.getCreator().getUsername());
     }
 
     @HandleBeforeLinkSave
@@ -107,9 +116,24 @@ public class EventEventHandler {
         return names;
     }
 
-    private void ensureOwner(Event event) {
+    private String persistedCreatorId(Long eventId) {
+        try (EntityManager entityManager = entityManagerFactory.createEntityManager()) {
+            return entityManager.createQuery(
+                    "SELECT e.creator.id FROM Event e WHERE e.id = :id", String.class)
+                    .setParameter("id", eventId)
+                    .getResultStream().findFirst().orElse(null);
+        }
+    }
+
+    private User persistedCreator(String username) {
+        try (EntityManager entityManager = entityManagerFactory.createEntityManager()) {
+            return entityManager.find(User.class, username);
+        }
+    }
+
+    private void ensureOwner(String creatorUsername) {
         User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (!owner.isAdmin() && !owner.getUsername().equals(event.getCreator().getUsername())) {
+        if (!owner.isAdmin() && !owner.getUsername().equals(creatorUsername)) {
             throw new ResourceNotFoundException("Event not found");
         }
     }

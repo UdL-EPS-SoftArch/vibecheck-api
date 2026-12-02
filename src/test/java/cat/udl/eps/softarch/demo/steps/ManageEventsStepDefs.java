@@ -144,6 +144,33 @@ public class ManageEventsStepDefs {
             .andDo(print());
     }
 
+    @When("I replace the event titled {string} without a creator")
+    public void iReplaceTheEventTitledWithoutACreator(String title) throws Throwable {
+        replaceEvent(title, null);
+    }
+
+    @When("I replace the event titled {string} naming {string} as creator")
+    public void iReplaceTheEventTitledNamingAsCreator(String title, String creator) throws Throwable {
+        replaceEvent(title, creator);
+    }
+
+    private void replaceEvent(String title, String creator) throws Throwable {
+        Map<String, Object> body = new HashMap<>(VALID_EVENT);
+        body.put("subcategory", subcategoryNamed(DEFAULT_SUBCATEGORY).getUri());
+        if (creator != null) {
+            body.put("creator", userRepository.findById(creator).orElseThrow().getUri());
+        }
+
+        stepDefs.result = stepDefs.mockMvc.perform(
+                put(resolveEventUri(title))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(stepDefs.mapper.writeValueAsString(body))
+                    .characterEncoding(StandardCharsets.UTF_8)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
     @When("I delete the event titled {string}")
     public void iDeleteTheEventTitled(String title) throws Throwable {
         stepDefs.result = stepDefs.mockMvc.perform(

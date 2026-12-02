@@ -40,6 +40,26 @@ Feature: Edit profile
     Then The response code is 400
     And The error message is "Username cannot be changed"
 
+  Scenario: A student cannot change their username through the id field
+    Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
+    And I login as "amina" with password "password"
+    When I update my profile with the JSON body:
+      """
+      {"id": "amina-h"}
+      """
+    Then The response code is 400
+    And The error message is "Username cannot be changed"
+
+  Scenario: A student cannot send a non-text username
+    Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
+    And I login as "amina" with password "password"
+    When I update my profile with the JSON body:
+      """
+      {"username": 42}
+      """
+    Then The response code is 400
+    And The error message is "Username cannot be changed"
+
   Scenario: A student cannot update another student's profile
     Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
     And There is a registered user with username "luca" and password "password" and email "luca@sample.app"
