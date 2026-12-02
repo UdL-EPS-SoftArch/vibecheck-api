@@ -16,7 +16,8 @@ Feature: View event comments
     When I view comments for the event titled "Welcome picnic"
     Then The response code is 200
     And the comments include "Looking forward to meeting everyone!"
-    And that comment is authored by "luca"
+    When I login as "luca" with password "password"
+    Then that comment is authored by "luca"
 
   Scenario: A visitor sees no comments for an event that does not exist
     Given I'm not logged in

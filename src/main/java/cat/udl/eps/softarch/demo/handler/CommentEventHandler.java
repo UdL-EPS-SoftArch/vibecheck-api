@@ -54,5 +54,12 @@ public class CommentEventHandler {
         if (!allowAdmin && !existingComment.getEvent().getId().equals(comment.getEvent().getId())) {
             throw new AccessDeniedException("The event of a comment cannot be changed");
         }
+        if (!allowAdmin) {
+            if (comment.getAuthor() == null) {
+                comment.setAuthor(existingComment.getAuthor());
+            } else if (!existingComment.getAuthor().getId().equals(comment.getAuthor().getId())) {
+                throw new AccessDeniedException("The author of a comment cannot be changed");
+            }
+        }
     }
 }
