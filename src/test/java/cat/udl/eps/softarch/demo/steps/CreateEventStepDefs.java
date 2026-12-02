@@ -47,14 +47,19 @@ public class CreateEventStepDefs {
 
     @Given("a category named {string} exists")
     public void aCategoryNamedExists(String name) {
-        Category category = new Category();
-        category.setName(name);
-        categoryRepository.save(category);
+        if (categoryRepository.findByName(name).isEmpty()) {
+            Category category = new Category();
+            category.setName(name);
+            categoryRepository.save(category);
+        }
     }
 
     @Given("a subcategory named {string} belongs to category {string}")
     public void aSubcategoryNamedBelongsToCategory(String name, String categoryName) {
         Category category = categoryRepository.findByName(categoryName).orElseThrow();
+        if (subcategoryRepository.existsByNameAndCategory_Name(name, categoryName)) {
+            return;
+        }
         Subcategory subcategory = new Subcategory();
         subcategory.setName(name);
         subcategory.setCategory(category);

@@ -9,6 +9,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import cat.udl.eps.softarch.demo.DemoApplication;
 import cat.udl.eps.softarch.demo.config.ParticipationTransactionFilter;
 import cat.udl.eps.softarch.demo.config.UsernameImmutabilityFilter;
+import cat.udl.eps.softarch.demo.domain.Category;
+import cat.udl.eps.softarch.demo.domain.Subcategory;
+import cat.udl.eps.softarch.demo.domain.User;
+import cat.udl.eps.softarch.demo.repository.CategoryRepository;
+import cat.udl.eps.softarch.demo.repository.CommentRepository;
+import cat.udl.eps.softarch.demo.repository.EventRepository;
+import cat.udl.eps.softarch.demo.repository.SubcategoryRepository;
+import cat.udl.eps.softarch.demo.repository.UserRepository;
+import jakarta.persistence.EntityManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+import io.cucumber.java.After;
 import tools.jackson.databind.ObjectMapper;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
@@ -43,18 +58,68 @@ public class StepDefs {
     protected ResultActions result;
     protected ObjectMapper mapper = new ObjectMapper();
 
+    // Rows present before the first scenario (seed data); everything else is removed after each scenario
+    private static Set<Long> seedCategoryIds;
+    private static Set<Long> seedSubcategoryIds;
+    private static Set<String> seedUserIds;
+
     public StepDefs(WebApplicationContext wac) {
         this.wac = wac;
     }
 
     @Before
     public void setup() {
+        snapshotSeedData();
         this.mockMvc = MockMvcBuilders
                 .webAppContextSetup(this.wac)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .addFilters(this.wac.getBean(UsernameImmutabilityFilter.class),
                         this.wac.getBean(ParticipationTransactionFilter.class))
                 .build();
+    }
+
+    private void snapshotSeedData() {
+        if (seedCategoryIds != null) {
+            return;
+        }
+        seedCategoryIds = StreamSupport.stream(wac.getBean(CategoryRepository.class).findAll().spliterator(), false)
+                .map(Category::getId).collect(Collectors.toSet());
+        seedSubcategoryIds = StreamSupport.stream(wac.getBean(SubcategoryRepository.class).findAll().spliterator(), false)
+                .map(Subcategory::getId).collect(Collectors.toSet());
+        seedUserIds = StreamSupport.stream(wac.getBean(UserRepository.class).findAll().spliterator(), false)
+                .map(User::getId).collect(Collectors.toSet());
+    }
+
+    // Scenarios must not leak users, events, comments, reports or categories into each other
+    @After(order = 0)
+    public void cleanUpScenarioData() {
+        new TransactionTemplate(wac.getBean(PlatformTransactionManager.class)).executeWithoutResult(status -> {
+            EntityManager entityManager = wac.getBean(EntityManager.class);
+            entityManager.createQuery("DELETE FROM Report").executeUpdate();
+            wac.getBean(CommentRepository.class).deleteAll();
+            wac.getBean(EventRepository.class).deleteAll();
+            entityManager.flush();
+            entityManager.clear();
+
+            SubcategoryRepository subcategories = wac.getBean(SubcategoryRepository.class);
+            subcategories.findAll().forEach(subcategory -> {
+                if (!seedSubcategoryIds.contains(subcategory.getId())) {
+                    subcategories.delete(subcategory);
+                }
+            });
+            CategoryRepository categories = wac.getBean(CategoryRepository.class);
+            categories.findAll().forEach(category -> {
+                if (!seedCategoryIds.contains(category.getId())) {
+                    categories.delete(category);
+                }
+            });
+            UserRepository users = wac.getBean(UserRepository.class);
+            users.findAll().forEach(user -> {
+                if (!seedUserIds.contains(user.getId())) {
+                    users.delete(user);
+                }
+            });
+        });
     }
 
     @Then("^The response code is (\\d+)$")

@@ -52,5 +52,5 @@ Feature: Manage subcategories
     And an admin user exists
     And I login as an admin
     When I delete the subcategory named "Admin-deleted subcategory"
-    Then The response code is 200
+    Then The response code is 204
     And the subcategory named "Admin-deleted subcategory" no longer exists

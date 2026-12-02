@@ -40,7 +40,6 @@ public class CategoryPermissionsStepDefs {
         Long categoryId = categoryRepository.findByName(name).orElseThrow().getId();
         stepDefs.result = stepDefs.mockMvc.perform(
                 delete("/categories/{id}", categoryId)
-                    .accept(MediaType.APPLICATION_JSON)
                     .with(AuthenticationStepDefs.authenticate()))
             .andDo(print());
     }
