@@ -16,7 +16,7 @@ import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +44,7 @@ public class ManageEventsStepDefs {
             "title", "Welcome picnic",
             "description", "Meet other Erasmus students",
             "address", "City park",
-            "dateTime", "2030-11-10T16:00:00",
+            "dateTime", "2030-11-10T16:00:00Z",
             "maxParticipants", "20",
             "estimatedCost", "5.00");
 
@@ -66,15 +66,15 @@ public class ManageEventsStepDefs {
 
     @Given("an event titled {string} exists and is owned by {string}")
     public void anEventTitledExistsAndIsOwnedBy(String title, String ownerUsername) {
-        createEvent(title, ownerUsername, LocalDateTime.of(2030, 11, 10, 16, 0));
+        createEvent(title, ownerUsername, Instant.parse("2030-11-10T16:00:00Z"));
     }
 
     @Given("a past event titled {string} that took place on {string} is owned by {string}")
     public void aPastEventTitledIsOwnedBy(String title, String dateTime, String ownerUsername) {
-        createEvent(title, ownerUsername, LocalDateTime.parse(dateTime));
+        createEvent(title, ownerUsername, Instant.parse(dateTime));
     }
 
-    private void createEvent(String title, String ownerUsername, LocalDateTime dateTime) {
+    private void createEvent(String title, String ownerUsername, Instant dateTime) {
         // Earlier scenarios leave events behind, so clear this title to keep title lookups unambiguous
         eventsTitled(title).forEach(eventRepository::delete);
 

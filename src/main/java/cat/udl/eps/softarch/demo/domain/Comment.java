@@ -41,7 +41,7 @@ public class Comment extends UriEntity<Long> {
     @CreatedDate
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Column(nullable = false, updatable = false)
-    private Instant createdAt;
+    private Instant created;
 
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

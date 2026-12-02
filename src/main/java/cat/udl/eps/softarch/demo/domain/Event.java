@@ -19,7 +19,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -44,7 +43,7 @@ public class Event extends UriEntity<Long> {
     private String address;
 
     @NotNull
-    private LocalDateTime dateTime;
+    private Instant dateTime;
 
     @NotNull
     @Positive

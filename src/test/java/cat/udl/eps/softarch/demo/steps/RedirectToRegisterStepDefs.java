@@ -14,7 +14,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,7 +47,7 @@ public class RedirectToRegisterStepDefs {
         event.setTitle(title);
         event.setDescription("Meet other Erasmus students");
         event.setAddress("City park");
-        event.setDateTime(LocalDateTime.of(2030, 11, 10, 16, 0));
+        event.setDateTime(Instant.parse("2030-11-10T16:00:00Z"));
         event.setMaxParticipants(20);
         event.setEstimatedCost(new BigDecimal("5.00"));
         event.setSubcategory(subcategoryRepository.findAll().iterator().next());

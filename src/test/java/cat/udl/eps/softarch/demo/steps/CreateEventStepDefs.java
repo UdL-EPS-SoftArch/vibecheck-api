@@ -33,7 +33,7 @@ public class CreateEventStepDefs {
             "title", "Welcome picnic",
             "description", "Meet other Erasmus students",
             "address", "City park",
-            "dateTime", "2030-11-10T16:00:00",
+            "dateTime", "2030-11-10T16:00:00Z",
             "maxParticipants", "20",
             "estimatedCost", "5.00",
             "subcategory", "Meetups");

@@ -31,7 +31,7 @@ class Event extends UriEntity {
   title : String
   description : String <<max 500>>
   address : String
-  dateTime : LocalDateTime
+  dateTime : Instant
   maxParticipants : Integer <<> 0>>
   estimatedCost : BigDecimal <<>= 0>>
   created : Instant
@@ -41,12 +41,12 @@ class Event extends UriEntity {
 class Comment extends UriEntity {
   id : Long
   content : String
-  createdAt : Instant
+  created : Instant
 }
 
 class Report extends UriEntity {
   id : Long
-  createdAt : Instant
+  created : Instant
 }
 
 Category "1" -- "0..*" Subcategory : contains
