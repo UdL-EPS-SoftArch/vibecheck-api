@@ -5,6 +5,8 @@ import cat.udl.eps.softarch.demo.domain.User;
 import cat.udl.eps.softarch.demo.repository.CommentRepository;
 import org.springframework.data.rest.core.annotation.HandleBeforeCreate;
 import org.springframework.data.rest.core.annotation.HandleBeforeDelete;
+import org.springframework.data.rest.core.annotation.HandleBeforeLinkDelete;
+import org.springframework.data.rest.core.annotation.HandleBeforeLinkSave;
 import org.springframework.data.rest.core.annotation.HandleBeforeSave;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
 import org.springframework.security.access.AccessDeniedException;
@@ -36,6 +38,16 @@ public class CommentEventHandler {
     @HandleBeforeDelete
     public void handleBeforeDelete(Comment comment) {
         ensureAuthor(comment, true);
+    }
+
+    @HandleBeforeLinkSave
+    public void handleBeforeLinkSave(Comment comment, Object linked) {
+        throw new AccessDeniedException("The links of a comment cannot be changed");
+    }
+
+    @HandleBeforeLinkDelete
+    public void handleBeforeLinkDelete(Comment comment, Object linked) {
+        throw new AccessDeniedException("The links of a comment cannot be changed");
     }
 
     private void ensureAuthor(Comment comment, boolean allowAdmin) {

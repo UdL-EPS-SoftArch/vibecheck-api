@@ -27,6 +27,17 @@ Feature: Leave event
     Then The response code is 204
     And "luca" is not registered for the event titled "Welcome picnic"
 
+  Scenario: A student cannot remove another student from an event
+    Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
+    And There is a registered user with username "luca" and password "password" and email "luca@sample.app"
+    And There is a registered user with username "marta" and password "password" and email "marta@sample.app"
+    And an event titled "Welcome picnic" exists and is owned by "amina"
+    And "luca" is already registered for the event titled "Welcome picnic"
+    And I login as "marta" with password "password"
+    When I remove "luca" from the event titled "Welcome picnic"
+    Then The response code is 403
+    And "luca" is registered only once for the event titled "Welcome picnic"
+
   Scenario: An unauthenticated visitor cannot leave an event
     Given I'm not logged in
     And an event titled "Welcome picnic" exists and is owned by "amina"

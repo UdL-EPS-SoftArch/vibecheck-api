@@ -66,4 +66,4 @@ Feature: Edit profile
     And I login as "amina" with password "password"
     When I update the profile of "luca" with:
       | fullName | Luca Rossi |
-    Then The response code is 404
+    Then The response code is 403

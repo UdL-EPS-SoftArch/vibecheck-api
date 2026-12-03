@@ -15,7 +15,7 @@ import org.springframework.data.rest.core.annotation.HandleBeforeDelete;
 import org.springframework.data.rest.core.annotation.HandleBeforeLinkSave;
 import org.springframework.data.rest.core.annotation.HandleBeforeSave;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -74,7 +74,7 @@ public class UserEventHandler {
     private void ensureSelfOrAdmin(User user) {
         User caller = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (!caller.isAdmin() && !caller.getUsername().equals(user.getUsername())) {
-            throw new ResourceNotFoundException("User not found");
+            throw new AccessDeniedException("Only the user or an admin can modify or delete this user");
         }
     }
 

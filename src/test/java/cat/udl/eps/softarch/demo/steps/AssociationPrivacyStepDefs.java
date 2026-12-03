@@ -4,6 +4,7 @@ import cat.udl.eps.softarch.demo.domain.Comment;
 import cat.udl.eps.softarch.demo.domain.Event;
 import cat.udl.eps.softarch.demo.repository.CommentRepository;
 import cat.udl.eps.softarch.demo.repository.EventRepository;
+import cat.udl.eps.softarch.demo.repository.SubcategoryRepository;
 import cat.udl.eps.softarch.demo.repository.UserRepository;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.When;
@@ -27,13 +28,16 @@ public class AssociationPrivacyStepDefs {
     private final EventRepository eventRepository;
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
+    private final SubcategoryRepository subcategoryRepository;
 
     public AssociationPrivacyStepDefs(StepDefs stepDefs, EventRepository eventRepository,
-                                      CommentRepository commentRepository, UserRepository userRepository) {
+                                      CommentRepository commentRepository, UserRepository userRepository,
+                                      SubcategoryRepository subcategoryRepository) {
         this.stepDefs = stepDefs;
         this.eventRepository = eventRepository;
         this.commentRepository = commentRepository;
         this.userRepository = userRepository;
+        this.subcategoryRepository = subcategoryRepository;
     }
 
     @When("I get the creator of the event titled {string}")
@@ -82,6 +86,27 @@ public class AssociationPrivacyStepDefs {
                     .content(stepDefs.mapper.writeValueAsString(Map.of("author", userUri(username))))
                     .characterEncoding(StandardCharsets.UTF_8)
                     .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
+    @When("I change the subcategory of the event titled {string} to {string}")
+    public void iChangeTheSubcategoryOfTheEvent(String title, String subcategoryName) throws Exception {
+        String subcategoryUri = subcategoryRepository.findByName(subcategoryName).get(0).getUri();
+        stepDefs.result = stepDefs.mockMvc.perform(
+                put(eventUri(title) + "/subcategory")
+                    .contentType(URI_LIST)
+                    .content(subcategoryUri)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
+    @When("I change the event of the comment with content {string} to the event titled {string}")
+    public void iChangeTheEventOfTheComment(String content, String title) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                put(comment(content).getUri() + "/event")
+                    .contentType(URI_LIST)
+                    .content(eventUri(title))
                     .with(AuthenticationStepDefs.authenticate()))
             .andDo(print());
     }

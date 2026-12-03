@@ -52,3 +52,19 @@ Feature: Protect creator and author associations
     When I edit the author of the comment with content "Original comment" to "amina"
     Then The response code is 403
     And the comment author stays "luca"
+
+  Scenario: A student cannot change the subcategory of another student's event
+    Given There is a registered user with username "luca" and password "password" and email "luca@sample.app"
+    And I login as "luca" with password "password"
+    When I change the subcategory of the event titled "Welcome picnic" to "Meetups"
+    Then The response code is 403
+
+  Scenario: The owner can change the subcategory of their event
+    Given I login as "amina" with password "password"
+    When I change the subcategory of the event titled "Welcome picnic" to "Meetups"
+    Then The response code is 204
+
+  Scenario: The author cannot move a comment to another event through the link
+    Given I login as "luca" with password "password"
+    When I change the event of the comment with content "Original comment" to the event titled "Welcome picnic"
+    Then The response code is 403

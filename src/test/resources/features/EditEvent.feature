@@ -101,7 +101,7 @@ Feature: Edit event
     And an event titled "Welcome picnic" exists and is owned by "amina"
     And I login as "luca" with password "password"
     When I replace the event titled "Welcome picnic" without a creator
-    Then The response code is 404
+    Then The response code is 403
 
   Scenario: The owner updates an event without changing its subcategory
     Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"
@@ -126,7 +126,7 @@ Feature: Edit event
     And I login as "luca" with password "password"
     When I update the event titled "Welcome picnic" with:
       | title | Updated picnic |
-    Then The response code is 404
+    Then The response code is 403
 
   Scenario: The owner cannot update an event that does not exist
     Given There is a registered user with username "amina" and password "password" and email "amina@sample.app"

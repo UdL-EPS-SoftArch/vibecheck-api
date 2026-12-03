@@ -124,6 +124,15 @@ public class JoinLeaveEventsStepDefs {
         }
     }
 
+    @When("I remove {string} from the event titled {string}")
+    public void iRemoveFromTheEvent(String username, String title) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                delete(participantsUri(title) + "/" + username)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
     @When("^I (join|leave) an event that does not exist$")
     public void iJoinOrLeaveAnEventThatDoesNotExist(String action) throws Exception {
         String username = AuthenticationStepDefs.currentUsername;

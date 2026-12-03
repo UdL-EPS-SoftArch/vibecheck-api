@@ -7,11 +7,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.data.rest.core.annotation.*;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
@@ -62,6 +67,7 @@ public class EventEventHandler {
     @HandleBeforeLinkSave
     public void handleEventPreLinkSave(Event event, Object linked) {
         if (!(linked instanceof Set<?>)) {
+            ensureOwner(persistedCreatorId(event.getId()));
             return;
         }
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -80,6 +86,29 @@ public class EventEventHandler {
         if (!joined.isEmpty() && before.size() + joined.size() > event.getMaxParticipants()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Event is full");
         }
+    }
+
+    @HandleBeforeLinkDelete
+    public void handleEventPreLinkDelete(Event event, Object linked) {
+        if (linked instanceof Set<?>) {
+            // The event does not say which participant is removed, so it is read from /events/{id}/participants/{username}
+            String removed = removedParticipant();
+            String username = SecurityContextHolder.getContext().getAuthentication().getName();
+            if (removed != null && !removed.equals(username)) {
+                throw new AccessDeniedException("You can only leave an event yourself");
+            }
+            return;
+        }
+        ensureOwner(persistedCreatorId(event.getId()));
+    }
+
+    private String removedParticipant() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) {
+            return null;
+        }
+        String path = attributes.getRequest().getRequestURI();
+        int marker = path.indexOf("/participants/");
+        return marker < 0 ? null : URLDecoder.decode(path.substring(marker + "/participants/".length()), StandardCharsets.UTF_8);
     }
 
     private void ensureFuture(Instant dateTime) {
@@ -131,7 +160,7 @@ public class EventEventHandler {
     private void ensureOwner(String creatorUsername) {
         User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (!owner.isAdmin() && !owner.getUsername().equals(creatorUsername)) {
-            throw new ResourceNotFoundException("Event not found");
+            throw new AccessDeniedException("Only the event creator can modify or delete this event");
         }
     }
 }
