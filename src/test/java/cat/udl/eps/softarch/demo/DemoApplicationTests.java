@@ -134,7 +134,7 @@ class DemoApplicationTests {
 				.hasValueSatisfying(comment -> {
 					assertThat(comment.getAuthor().getId()).isEqualTo("demo");
 					assertThat(comment.getEvent().getId()).isNotNull();
-					assertThat(comment.getCreatedAt()).isNotNull();
+					assertThat(comment.getCreated()).isNotNull();
 				});
 	}
 
