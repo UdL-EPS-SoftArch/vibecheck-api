@@ -65,7 +65,7 @@ classDiagram
         title : String
         description : String
         address : String
-        dateTime : LocalDateTime
+        dateTime : Instant
         maxParticipants : Integer
         estimatedCost : BigDecimal
         created : Instant
@@ -75,12 +75,12 @@ classDiagram
     class Comment {
         id : Long
         content : String
-        createdAt : Instant
+        created : Instant
     }
 
     class Report {
         id : Long
-        createdAt : Instant
+        created : Instant
     }
 
 

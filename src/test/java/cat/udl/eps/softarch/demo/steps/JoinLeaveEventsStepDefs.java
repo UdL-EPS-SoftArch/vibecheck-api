@@ -14,7 +14,7 @@ import cat.udl.eps.softarch.demo.repository.SubcategoryRepository;
 import cat.udl.eps.softarch.demo.repository.UserRepository;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CyclicBarrier;
@@ -65,7 +65,7 @@ public class JoinLeaveEventsStepDefs {
         event.setTitle(title);
         event.setDescription("Meet other Erasmus students");
         event.setAddress("City park");
-        event.setDateTime(LocalDateTime.of(2030, 11, 10, 16, 0));
+        event.setDateTime(Instant.parse("2030-11-10T16:00:00Z"));
         event.setMaxParticipants(maximum);
         event.setEstimatedCost(new BigDecimal("5.00"));
         event.setSubcategory(subcategoryNamed(DEFAULT_SUBCATEGORY));
@@ -122,6 +122,15 @@ public class JoinLeaveEventsStepDefs {
         } else {
             throw new IllegalArgumentException("Unsupported event action: " + action);
         }
+    }
+
+    @When("I remove {string} from the event titled {string}")
+    public void iRemoveFromTheEvent(String username, String title) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                delete(participantsUri(title) + "/" + username)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
     }
 
     @When("^I (join|leave) an event that does not exist$")

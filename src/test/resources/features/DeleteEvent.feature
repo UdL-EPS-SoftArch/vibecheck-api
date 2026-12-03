@@ -27,7 +27,7 @@ Feature: Delete event
     And an event titled "Welcome picnic" exists and is owned by "amina"
     And I login as "luca" with password "password"
     When I delete the event titled "Welcome picnic"
-    Then The response code is 404
+    Then The response code is 403
 
   Scenario: An admin can delete another student's event
     Given an admin user exists

@@ -44,7 +44,6 @@ public class SubcategoryPermissionsStepDefs {
         Long id = subcategoryRepository.findByName(name).get(0).getId();
         stepDefs.result = stepDefs.mockMvc.perform(
                 delete("/subcategories/{id}", id)
-                    .accept(MediaType.APPLICATION_JSON)
                     .with(AuthenticationStepDefs.authenticate()))
             .andDo(print());
     }

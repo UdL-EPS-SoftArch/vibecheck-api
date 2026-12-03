@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -18,7 +19,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -43,7 +43,7 @@ public class Event extends UriEntity<Long> {
     private String address;
 
     @NotNull
-    private LocalDateTime dateTime;
+    private Instant dateTime;
 
     @NotNull
     @Positive
@@ -68,10 +68,15 @@ public class Event extends UriEntity<Long> {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private Instant modified;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JsonIdentityReference(alwaysAsId = true)
     private User creator;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JsonIdentityReference(alwaysAsId = true)
     private Set<User> participants = new HashSet<>();
 }

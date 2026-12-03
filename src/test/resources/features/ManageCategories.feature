@@ -36,5 +36,5 @@ Feature: Manage categories
     And an admin user exists
     And I login as an admin
     When I delete the category named "Admin-deleted category"
-    Then The response code is 200
+    Then The response code is 204
     And the category named "Admin-deleted category" no longer exists

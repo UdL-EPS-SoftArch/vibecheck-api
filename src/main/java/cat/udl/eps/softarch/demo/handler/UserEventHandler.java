@@ -1,7 +1,6 @@
 package cat.udl.eps.softarch.demo.handler;
 
 import cat.udl.eps.softarch.demo.domain.User;
-import cat.udl.eps.softarch.demo.repository.UserRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
@@ -16,7 +15,7 @@ import org.springframework.data.rest.core.annotation.HandleBeforeDelete;
 import org.springframework.data.rest.core.annotation.HandleBeforeLinkSave;
 import org.springframework.data.rest.core.annotation.HandleBeforeSave;
 import org.springframework.data.rest.core.annotation.RepositoryEventHandler;
-import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -30,11 +29,9 @@ public class UserEventHandler {
 
     final Logger logger = LoggerFactory.getLogger(User.class);
 
-    final UserRepository userRepository;
     final Validator validator;
 
-    public UserEventHandler(UserRepository userRepository, Validator validator) {
-        this.userRepository = userRepository;
+    public UserEventHandler(Validator validator) {
         this.validator = validator;
     }
 
@@ -42,6 +39,7 @@ public class UserEventHandler {
     public void handleUserPreCreate(User user) {
         user.setAdmin(false);
         logger.info("Before creating: {}", user.toString());
+        encodeNewPassword(user);
     }
 
     @HandleBeforeSave
@@ -76,7 +74,7 @@ public class UserEventHandler {
     private void ensureSelfOrAdmin(User user) {
         User caller = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (!caller.isAdmin() && !caller.getUsername().equals(user.getUsername())) {
-            throw new ResourceNotFoundException("User not found");
+            throw new AccessDeniedException("Only the user or an admin can modify or delete this user");
         }
     }
 
@@ -88,14 +86,11 @@ public class UserEventHandler {
     @HandleAfterCreate
     public void handleUserPostCreate(User user) {
         logger.info("After creating: {}", user.toString());
-        user.encodePassword();
-        userRepository.save(user);
     }
 
     @HandleAfterSave
     public void handleUserPostSave(User user) {
         logger.info("After updating: {}", user.toString());
-        userRepository.save(user);
     }
 
     @HandleAfterDelete

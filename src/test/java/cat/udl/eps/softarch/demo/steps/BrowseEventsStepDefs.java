@@ -117,7 +117,7 @@ public class BrowseEventsStepDefs {
         body.put("title", title);
         body.put("description", "Meet other Erasmus students");
         body.put("address", address);
-        body.put("dateTime", "2030-11-10T16:00:00");
+        body.put("dateTime", "2030-11-10T16:00:00Z");
         body.put("maxParticipants", 20);
         body.put("estimatedCost", "5.00");
         body.put("subcategory", subcategory.getUri());

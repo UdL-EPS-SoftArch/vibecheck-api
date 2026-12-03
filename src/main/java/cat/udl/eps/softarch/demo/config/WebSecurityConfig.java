@@ -39,8 +39,10 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/reports/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/reports/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/reports/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/events/*/creator", "/comments/*/author").authenticated()
+                .requestMatchers("/events/*/creator", "/comments/*/author").denyAll()
                 .requestMatchers(HttpMethod.POST, "/categories", "/subcategories").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/*").authenticated()     // Collection creation, e.g. POST /events
+                .requestMatchers(HttpMethod.POST, "/*").authenticated()    // Collection creation, e.g. POST /events
                 .requestMatchers("/events/*/participants", "/events/*/participants/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/events", "/events/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/events").authenticated()

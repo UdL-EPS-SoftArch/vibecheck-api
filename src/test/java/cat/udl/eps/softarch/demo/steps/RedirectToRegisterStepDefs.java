@@ -10,9 +10,11 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,7 +47,7 @@ public class RedirectToRegisterStepDefs {
         event.setTitle(title);
         event.setDescription("Meet other Erasmus students");
         event.setAddress("City park");
-        event.setDateTime(LocalDateTime.of(2030, 11, 10, 16, 0));
+        event.setDateTime(Instant.parse("2030-11-10T16:00:00Z"));
         event.setMaxParticipants(20);
         event.setEstimatedCost(new BigDecimal("5.00"));
         event.setSubcategory(subcategoryRepository.findAll().iterator().next());
@@ -76,7 +78,10 @@ public class RedirectToRegisterStepDefs {
 
     @And("I am not registered for the event titled {string}")
     public void iAmNotRegisteredForTheEvent(String title) {
-        assertTrue(eventTitled(title).getParticipants().isEmpty(), "Nobody should be registered for " + title);
+        // Participants are lazy, so they are read inside a transaction
+        TransactionTemplate transaction = new TransactionTemplate(stepDefs.wac.getBean(PlatformTransactionManager.class));
+        Boolean empty = transaction.execute(status -> eventTitled(title).getParticipants().isEmpty());
+        assertTrue(Boolean.TRUE.equals(empty), "Nobody should be registered for " + title);
     }
 
     private Event eventTitled(String title) {

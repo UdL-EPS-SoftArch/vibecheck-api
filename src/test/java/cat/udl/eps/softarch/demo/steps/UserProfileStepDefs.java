@@ -35,6 +35,18 @@ public class UserProfileStepDefs {
         updateProfile(AuthenticationStepDefs.currentUsername, table);
     }
 
+    @When("I update my profile with the JSON body:")
+    public void iUpdateMyProfileWithTheJsonBody(String json) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                patch("/users/{username}", AuthenticationStepDefs.currentUsername)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json)
+                    .characterEncoding(StandardCharsets.UTF_8)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
     @When("I update the profile of {string} with:")
     public void iUpdateTheProfileOfWith(String username, DataTable table) throws Exception {
         updateProfile(username, table);
