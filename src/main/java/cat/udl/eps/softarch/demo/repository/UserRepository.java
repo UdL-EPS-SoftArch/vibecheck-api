@@ -24,4 +24,7 @@ public interface UserRepository extends CrudRepository<User, String>, PagingAndS
 
   @RestResource (exported = false)
   List<User> findByIdContaining(@Param("text") String text);
+
+  @RestResource (exported = false)
+  boolean existsByEmail(String email);
 }

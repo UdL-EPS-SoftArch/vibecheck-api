@@ -5,6 +5,8 @@ import cat.udl.eps.softarch.demo.domain.User;
 import cat.udl.eps.softarch.demo.repository.CategoryRepository;
 import cat.udl.eps.softarch.demo.repository.SubcategoryRepository;
 import cat.udl.eps.softarch.demo.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import jakarta.annotation.PostConstruct;
@@ -14,8 +16,17 @@ import java.util.Map;
 
 @Configuration
 public class DBInitialization {
+    private static final Logger LOGGER = LoggerFactory.getLogger(DBInitialization.class);
+    private static final String ADMIN_USERNAME = "admin";
+    private static final String ADMIN_EMAIL = "admin@sample.app";
+    private static final int MIN_PASSWORD_LENGTH = 8;
+
     @Value("${default-password}")
     String defaultPassword;
+
+    // Set through the ADMIN_PASSWORD environment variable. Without it there is no admin account.
+    @Value("${admin-password:}")
+    private String adminPassword;
 
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
@@ -36,6 +47,7 @@ public class DBInitialization {
     @PostConstruct
     public void initializeDatabase() {
         initializeCategories();
+        initializeAdmin();
 
         // Default user
         if (!userRepository.existsById("demo")) {
@@ -59,6 +71,32 @@ public class DBInitialization {
                 userRepository.save(user);
             }
         }
+    }
+
+    private void initializeAdmin() {
+        if (adminPassword.isBlank()) {
+            return;
+        }
+        if (adminPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalStateException(
+                    "admin-password must have at least " + MIN_PASSWORD_LENGTH + " characters");
+        }
+        // An existing account is never promoted or overwritten: anyone can register these values.
+        if (userRepository.existsById(ADMIN_USERNAME) || userRepository.existsByEmail(ADMIN_EMAIL)) {
+            boolean isAdmin = userRepository.findById(ADMIN_USERNAME).map(User::isAdmin).orElse(false);
+            if (!isAdmin) {
+                LOGGER.warn("Admin not created: the username or email is already used by another account");
+            }
+            return;
+        }
+        User admin = new User();
+        admin.setId(ADMIN_USERNAME);
+        admin.setEmail(ADMIN_EMAIL);
+        admin.setFullName("Administrator");
+        admin.setPassword(adminPassword);
+        admin.encodePassword();
+        admin.setAdmin(true);
+        userRepository.save(admin);
     }
 
     private void initializeCategories() {
