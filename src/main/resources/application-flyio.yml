@@ -1,5 +1,5 @@
-allowed-origins: "https://react-template.vercel.app,https://react-template-*.vercel.app"
-default-password: password
+allowed-origins: ${ALLOWED_ORIGINS}
+default-password: ${DEFAULT_PASSWORD}
 
 server:
   port: 8080
