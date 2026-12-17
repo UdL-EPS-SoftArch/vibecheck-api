@@ -125,6 +125,11 @@ public class ReportContentStepDefs {
         assertEquals(1, reportRepository.countByReporter_IdAndEvent_Id(username, eventTitled(title).getId()));
     }
 
+    @And("there are {int} stored reports")
+    public void thereAreStoredReports(int count) {
+        assertEquals(count, reportRepository.count());
+    }
+
     @Then("I am redirected to the login or registration page")
     public void iAmRedirectedToTheLoginOrRegistrationPage() throws Exception {
         AuthenticationStepDefs.assertAuthenticationChallenge(stepDefs.result);
