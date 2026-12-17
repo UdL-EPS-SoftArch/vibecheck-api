@@ -3,6 +3,8 @@ package cat.udl.eps.softarch.demo.config;
 import java.util.Arrays;
 import java.util.List;
 
+import jakarta.servlet.DispatcherType;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +29,7 @@ public class WebSecurityConfig {
     @Bean
     protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests((auth) -> auth
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()   // Keep the original error status
                 .requestMatchers(HttpMethod.GET, "/").permitAll()           // Allow API root discovery
                 .requestMatchers(HttpMethod.GET, "/identity").authenticated()
                 .requestMatchers("/users/*/suspension").hasRole("ADMIN")
