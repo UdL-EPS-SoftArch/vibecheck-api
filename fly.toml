@@ -4,7 +4,7 @@
 #
 
 app = 'vibecheck-api-udl'
-primary_region = 'ams'
+primary_region = 'fra'
 
 [build]
 
