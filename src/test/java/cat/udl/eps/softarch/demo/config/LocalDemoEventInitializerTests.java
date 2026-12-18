@@ -25,7 +25,7 @@ class LocalDemoEventInitializerTests {
     private EventRepository eventRepository;
 
     @Autowired
-    private LocalDemoEventInitializer initializer;
+    private DemoEventInitializer initializer;
 
     @Test
     void seedsMissingEventsOnceAndPreservesExistingChanges() throws Exception {
