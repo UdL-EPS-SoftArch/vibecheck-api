@@ -1,6 +1,13 @@
 allowed-origins: http://localhost:3000
 default-password: password
 
+spring:
+    datasource:
+        url: jdbc:h2:mem:vibecheck-test;DB_CLOSE_DELAY=-1
+    jpa:
+        hibernate:
+            ddl-auto: create-drop
+
 logging:
     level:
         org:

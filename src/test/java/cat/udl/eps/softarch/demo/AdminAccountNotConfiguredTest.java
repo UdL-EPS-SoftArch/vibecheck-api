@@ -7,8 +7,10 @@ import cat.udl.eps.softarch.demo.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 // The empty value overrides an ADMIN_PASSWORD set on the machine running the tests.
+@ActiveProfiles("test")
 @SpringBootTest(properties = "admin-password=")
 class AdminAccountNotConfiguredTest {
 
