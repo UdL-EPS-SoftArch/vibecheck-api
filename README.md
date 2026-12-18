@@ -5,6 +5,20 @@ Backend REST service for the VibeCheck platform, built with Spring Boot.
 [![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/vibecheck-api?logo=github)](https://github.com/orgs/UdL-EPS-SoftArch/projects/12)
 [![CI/CD](https://github.com/UdL-EPS-SoftArch/vibecheck-api/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/vibecheck-api/actions)
 
+## Local development database
+
+Running the application without an explicitly selected profile uses the `local` profile. It stores data in the file-backed H2 database at `data/vibecheck.mv.db`, creates the demo user and categories, and adds ten sample events across four categories. Existing sample titles are reused on upgrade. A local seed history entry prevents later restarts from restoring renamed or deleted samples. Events created or edited afterward remain in this local database across restarts. Database files under `data/` are ignored by Git.
+
+To see the local database in a read-only desktop window, start the backend from the repository root with Java 21 and Maven:
+
+```powershell
+mvn.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.jvmArguments=-Djava.awt.headless=false -Dvibecheck.viewer=true"
+```
+
+Open a tab or click **Refresh** to reload users, events, participants, comments, reports or categories. The window shows local account emails, so keep it private. Closing it leaves the API running. The regular `mvn spring-boot:run` command starts without a window. Each checkout has its own data. No database or accounts are shared through Git.
+
+The `test` profile uses a separate in-memory H2 database. The local database configuration does not change the deployment profile.
+
 ## Vision
 
 **For** Erasmus students **who want to** easily find and organize local activities, **the VibeCheck project is an** event management and social discovery platform **that allows** users to explore, create, and join student events on an interactive map. **Unlike other** general social media platforms or scattered messaging groups, VibeCheck provides a single centralized hub specifically tailored for the international student community.
