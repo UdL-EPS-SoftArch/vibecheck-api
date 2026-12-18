@@ -9,6 +9,8 @@ import cat.udl.eps.softarch.demo.repository.UserRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,19 +22,23 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Component
-@Profile("local & !flyio & !postgres & !test")
-public class LocalDemoEventInitializer implements ApplicationRunner {
+@Profile({"local & !flyio & !postgres & !test", "postgres & !test"})
+@ConditionalOnProperty(name = "vibecheck.seed-events", matchIfMissing = true)
+public class DemoEventInitializer implements ApplicationRunner {
 
+    private final boolean postgres;
     private final JdbcTemplate jdbc;
     private final EventRepository eventRepository;
     private final SubcategoryRepository subcategoryRepository;
     private final UserRepository userRepository;
 
-    public LocalDemoEventInitializer(
+    public DemoEventInitializer(
+            Environment environment,
             JdbcTemplate jdbc,
             EventRepository eventRepository,
             SubcategoryRepository subcategoryRepository,
             UserRepository userRepository) {
+        this.postgres = environment.matchesProfiles("postgres");
         this.jdbc = jdbc;
         this.eventRepository = eventRepository;
         this.subcategoryRepository = subcategoryRepository;
@@ -48,15 +54,27 @@ public class LocalDemoEventInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        // Keep the original marker name so existing H2 databases are never reseeded.
         String seed = "local-events-v1";
-        if (jdbc.queryForObject("select count(*) from local_seed_history where seed_name = ?",
-                Integer.class, seed) > 0) {
+        if (!claimSeed(seed)) {
             return;
         }
         User demoUser = userRepository.findById("demo")
-                .orElseThrow(() -> new IllegalStateException("The local demo user was not initialized"));
+                .orElseThrow(() -> new IllegalStateException("The demo user was not initialized"));
         seedEvents(demoUser);
-        jdbc.update("insert into local_seed_history (seed_name) values (?)", seed);
+    }
+
+    private boolean claimSeed(String seed) {
+        String insert = "insert into local_seed_history (seed_name) values (?)";
+        if (postgres) {
+            // Concurrent starts share one atomic claim. A failed seed rolls it back.
+            return jdbc.update(insert + " on conflict (seed_name) do nothing", seed) == 1;
+        }
+        if (jdbc.queryForObject("select count(*) from local_seed_history where seed_name = ?",
+                Integer.class, seed) > 0) {
+            return false;
+        }
+        return jdbc.update(insert, seed) == 1;
     }
 
     private void seedEvents(User demoUser) {
@@ -124,7 +142,7 @@ public class LocalDemoEventInitializer implements ApplicationRunner {
         boolean alreadyExists = eventRepository
                 .findByTitleContainingIgnoreCase(demoEvent.title())
                 .stream()
-                .anyMatch(event -> event.getTitle().equals(demoEvent.title()));
+                .anyMatch(event -> event.getTitle().equalsIgnoreCase(demoEvent.title()));
         if (alreadyExists) {
             return;
         }
@@ -132,7 +150,7 @@ public class LocalDemoEventInitializer implements ApplicationRunner {
         Subcategory subcategory = subcategoryRepository
                 .findByNameAndCategory_Name(demoEvent.subcategory(), demoEvent.category())
                 .orElseThrow(() -> new IllegalStateException(
-                        "Missing local demo subcategory: " + demoEvent.category() + " / " + demoEvent.subcategory()));
+                        "Missing demo subcategory: " + demoEvent.category() + " / " + demoEvent.subcategory()));
 
         Event event = new Event();
         event.setTitle(demoEvent.title());
