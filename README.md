@@ -5,6 +5,29 @@ Backend REST service for the VibeCheck platform, built with Spring Boot.
 [![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/vibecheck-api?logo=github)](https://github.com/orgs/UdL-EPS-SoftArch/projects/12)
 [![CI/CD](https://github.com/UdL-EPS-SoftArch/vibecheck-api/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/UdL-EPS-SoftArch/vibecheck-api/actions)
 
+## Local review
+
+Use Java 21 and Maven. Run these commands from the repository root.
+
+```sh
+mvn -B package
+mvn spring-boot:run
+```
+
+The first command runs the tests. The second keeps the API running. Open [the events collection](http://127.0.0.1:8080/events) and check `page.totalElements` on a fresh checkout. Start [vibecheck-web](https://github.com/UdL-EPS-SoftArch/vibecheck-web#getting-started) in a second terminal. For full browser tests, see [Admin account](#admin-account) before first startup.
+
+## Community profiles
+
+The web registration form requires a home city and country. The API accepts older accounts without either field. A supplied pair uses a two-letter ISO country code and a home city. Sharing defaults to off.
+
+Signed-in users can read `GET /users/search/community?page=0&size=100`. The directory includes consenting, active students and excludes admins. The member fields are `username`, `fullName`, `originCountry` and `homeCity`. The web client groups these records into city pins. Withdrawing consent removes the entry on the next request while preserving the student's saved origin.
+
+### Regression checks
+
+- [Association privacy](src/test/resources/features/AssociationPrivacy.feature) covers anonymous reads, ownership and association changes.
+- [Community origin](src/test/resources/features/CommunityOrigin.feature) covers private registration, validation and consent changes.
+- [Community map](src/test/resources/features/CommunityMap.feature) covers directory access, field visibility, withdrawal and suspension.
+
 ## Local development database
 
 Running the application without an explicitly selected profile uses the `local` profile. It stores data in the file-backed H2 database at `data/vibecheck.mv.db`, creates the demo user and categories, and adds ten sample events across four categories. Existing sample titles are reused on upgrade. A local seed history entry prevents later restarts from restoring renamed or deleted samples. Events created or edited afterward remain in this local database across restarts. Database files under `data/` are ignored by Git.
@@ -120,6 +143,9 @@ classDiagram
         password : String
         admin : boolean
         suspended : boolean
+        originCountry : String
+        homeCity : String
+        showOnCommunityMap : Boolean
     }
 
     class Category {
