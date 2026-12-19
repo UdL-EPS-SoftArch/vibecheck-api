@@ -33,6 +33,7 @@ public class WebSecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/").permitAll()           // Allow API root discovery
                 .requestMatchers(HttpMethod.GET, "/identity").authenticated()
                 .requestMatchers("/users/*/suspension").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/users/search/community").authenticated()
                 .requestMatchers("/users/search", "/users/search/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/users/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/users").anonymous()

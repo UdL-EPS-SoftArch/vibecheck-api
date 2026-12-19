@@ -1,10 +1,12 @@
 package cat.udl.eps.softarch.demo.config;
 
 import cat.udl.eps.softarch.demo.domain.User;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.server.RepresentationModelProcessor;
 import org.springframework.hateoas.server.core.Relation;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -15,23 +17,32 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class UserVisibilityProcessor implements RepresentationModelProcessor<EntityModel<User>> {
+    private final HttpServletRequest request;
+
+    public UserVisibilityProcessor(HttpServletRequest request) {
+        this.request = request;
+    }
 
     @Override
     @SuppressWarnings({"unchecked", "rawtypes"})
     public EntityModel<User> process(EntityModel<User> model) {
         User user = model.getContent();
-        if (user == null || canSeePrivateFields(user.getUsername())) {
+        Authentication viewer = SecurityContextHolder.getContext().getAuthentication();
+        boolean signedIn = viewer != null && viewer.isAuthenticated() && !(viewer instanceof AnonymousAuthenticationToken);
+        // Even the caller's own directory entry must use the limited representation.
+        boolean directory = request.getRequestURI().equals(request.getContextPath() + "/users/search/community");
+        if (user == null || (!directory && signedIn && canSeePrivateFields(viewer, user.getUsername()))) {
             return model;
         }
-        EntityModel publicView = EntityModel.of(new PublicUser(user.getUsername(), user.getFullName()));
+        boolean share = signedIn && Boolean.TRUE.equals(user.getShowOnCommunityMap()) && !user.isSuspended();
+        EntityModel publicView = share
+                ? EntityModel.of(new CommunityUser(user.getUsername(), user.getFullName(),
+                        user.getOriginCountry(), user.getHomeCity()))
+                : EntityModel.of(new PublicUser(user.getUsername(), user.getFullName()));
         return (EntityModel<User>) publicView.add(model.getLinks());
     }
 
-    private static boolean canSeePrivateFields(String username) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null) {
-            return false;
-        }
+    private static boolean canSeePrivateFields(Authentication authentication, String username) {
         boolean admin = authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
         return admin || authentication.getName().equals(username);
@@ -43,5 +54,9 @@ public class UserVisibilityProcessor implements RepresentationModelProcessor<Ent
      */
     @Relation(value = "user", collectionRelation = "users")
     public record PublicUser(String username, String fullName) {
+    }
+
+    @Relation(value = "user", collectionRelation = "users")
+    public record CommunityUser(String username, String fullName, String originCountry, String homeCity) {
     }
 }
