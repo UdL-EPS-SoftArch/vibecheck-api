@@ -16,6 +16,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -26,6 +27,12 @@ public class UserProfileStepDefs {
     public UserProfileStepDefs(StepDefs stepDefs, UserRepository userRepository) {
         this.stepDefs = stepDefs;
         this.userRepository = userRepository;
+    }
+
+    @When("I register a student with a home city:")
+    public void registerWithOrigin(String json) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON).content(json).accept(MediaType.APPLICATION_JSON));
     }
 
     @When("I view the profile of {string}")
@@ -57,6 +64,12 @@ public class UserProfileStepDefs {
     @When("I update the profile of {string} with:")
     public void iUpdateTheProfileOfWith(String username, DataTable table) throws Exception {
         updateProfile(username, table);
+    }
+
+    @Then("the profile shows home city {string} in country {string}")
+    public void profileShowsOrigin(String city, String country) throws Exception {
+        stepDefs.result.andExpect(jsonPath("$.homeCity", is(city)))
+                .andExpect(jsonPath("$.originCountry", is(country)));
     }
 
     @Then("the profile has username {string}")

@@ -1,8 +1,10 @@
 package cat.udl.eps.softarch.demo.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -19,6 +21,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Collection;
+import java.util.Locale;
 
 @Entity
 @Table(name = "DemoUser") //Avoid collision with system table User
@@ -35,6 +38,30 @@ public class User extends UriEntity<String> implements UserDetails {
 	@Length(max = 40)
 	@Column(nullable = false, length = 40)
 	private String fullName;
+
+	// Nullable for accounts created before community profiles were introduced.
+	@ToString.Exclude
+	@Column(length = 2)
+	private String originCountry;
+
+	@ToString.Exclude
+	@Length(max = 100)
+	@Column(length = 100)
+	private String homeCity;
+
+	private Boolean showOnCommunityMap = false;
+
+	@JsonIgnore
+	@AssertTrue(message = "Choose a valid country and home city before sharing your origin")
+	public boolean isOriginValid() {
+		if (originCountry == null && homeCity == null) {
+			return !Boolean.TRUE.equals(showOnCommunityMap);
+		}
+		return originCountry != null && Locale.getISOCountries(Locale.IsoCountryCode.PART1_ALPHA2).contains(originCountry)
+				&& homeCity != null && !homeCity.isBlank() && homeCity.equals(homeCity.strip())
+				&& homeCity.codePoints().anyMatch(Character::isLetter)
+				&& homeCity.codePoints().noneMatch(Character::isISOControl);
+	}
 
 	@NotBlank
 	@Email
