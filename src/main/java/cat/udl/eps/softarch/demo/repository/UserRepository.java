@@ -1,6 +1,8 @@
 package cat.udl.eps.softarch.demo.repository;
 
 import cat.udl.eps.softarch.demo.domain.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +26,12 @@ public interface UserRepository extends CrudRepository<User, String>, PagingAndS
 
   @RestResource (exported = false)
   List<User> findByIdContaining(@Param("text") String text);
+
+  // Admin only: WebSecurityConfig restricts /users/search/**
+  Page<User> findByIdContainingIgnoreCase(@Param("text") String text, Pageable pageable);
+
+  Page<User> findByIdContainingIgnoreCaseAndSuspended(@Param("text") String text,
+                                                      @Param("suspended") boolean suspended, Pageable pageable);
 
   @RestResource (exported = false)
   boolean existsByEmail(String email);
