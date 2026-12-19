@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -138,6 +139,14 @@ public class ReportContentStepDefs {
     @And("I see a message asking me to log in or register")
     public void iSeeAMessageAskingMeToLogInOrRegister() throws Exception {
         AuthenticationStepDefs.assertAuthenticationChallenge(stepDefs.result);
+    }
+
+    @When("I dismiss the only report")
+    public void iDismissTheOnlyReport() throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                delete(reportRepository.findAll().iterator().next().getUri())
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
     }
 
     @When("I list the flagged content")
