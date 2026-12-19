@@ -58,6 +58,15 @@ public class AssociationPrivacyStepDefs {
             .andDo(print());
     }
 
+    @When("I search the events attended by {string}")
+    public void iSearchTheEventsAttendedBy(String username) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                get("/events/search/findByParticipants_Username").param("username", username)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
     @When("I change the creator of the event titled {string} to {string}")
     public void iChangeTheCreatorOfTheEvent(String title, String username) throws Exception {
         stepDefs.result = stepDefs.mockMvc.perform(
