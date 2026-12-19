@@ -8,7 +8,9 @@ import org.springframework.http.MediaType;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -70,6 +72,33 @@ public class UserProfileStepDefs {
     @And("the profile does not expose the password")
     public void theProfileDoesNotExposeThePassword() throws Exception {
         stepDefs.result.andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @When("I list the users")
+    public void iListTheUsers() throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                get("/users")
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
+    @And("the profile does not contain the field {string}")
+    public void theProfileDoesNotContainTheField(String field) throws Exception {
+        stepDefs.result.andExpect(jsonPath("$." + field).doesNotExist());
+    }
+
+    @And("the profile has the field {string}")
+    public void theProfileHasTheField(String field) throws Exception {
+        stepDefs.result.andExpect(jsonPath("$." + field).exists());
+    }
+
+    // Test accounts are registered with the email "<username>@sample.app"
+    @And("the user {string} is in the list without an email")
+    public void theUserIsInTheListWithoutAnEmail(String username) throws Exception {
+        stepDefs.result
+            .andExpect(jsonPath("$._embedded.users[*].username").value(hasItem(username)))
+            .andExpect(jsonPath("$._embedded.users[*].email").value(not(hasItem(username + "@sample.app"))));
     }
 
     private void updateProfile(String username, DataTable table) throws Exception {
