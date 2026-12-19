@@ -14,6 +14,9 @@ class User extends UriEntity implements UserDetails {
   password : String <<write-only>>
   admin : boolean <<read-only>>
   suspended : boolean <<read-only>>
+  originCountry : String
+  homeCity : String
+  showOnCommunityMap : Boolean = false
 }
 
 class Category extends UriEntity {
