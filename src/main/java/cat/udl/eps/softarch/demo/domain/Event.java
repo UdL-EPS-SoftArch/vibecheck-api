@@ -54,6 +54,8 @@ public class Event extends UriEntity<Long> {
     private BigDecimal estimatedCost;
 
     @NotNull
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JsonIdentityReference(alwaysAsId = true)
     private Subcategory subcategory;

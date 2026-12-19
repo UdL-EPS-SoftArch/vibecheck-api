@@ -29,6 +29,9 @@ public interface EventRepository extends CrudRepository<Event, Long>, PagingAndS
 
     List<Event> findBySubcategory_Category_NameIgnoreCase(@Param("name") String name);
 
+    // Students only find the events they attend themselves, since participant lists are not public
+    @Query("SELECT e FROM Event e JOIN e.participants p WHERE p.id = :username " +
+        "AND (p.id = ?#{authentication.name} OR ?#{hasRole('ADMIN')} = true)")
     List<Event> findByParticipants_Username(@Param("username") String username);
 
     List<Event> findByTitleContainingIgnoreCase(@Param("keyword") String keyword);

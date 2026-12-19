@@ -1,5 +1,6 @@
 package cat.udl.eps.softarch.demo.steps;
 
+import cat.udl.eps.softarch.demo.repository.UserRepository;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
@@ -8,9 +9,11 @@ import org.springframework.http.MediaType;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -18,9 +21,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 public class UserProfileStepDefs {
     private final StepDefs stepDefs;
+    private final UserRepository userRepository;
 
-    public UserProfileStepDefs(StepDefs stepDefs) {
+    public UserProfileStepDefs(StepDefs stepDefs, UserRepository userRepository) {
         this.stepDefs = stepDefs;
+        this.userRepository = userRepository;
     }
 
     @When("I view the profile of {string}")
@@ -83,6 +88,14 @@ public class UserProfileStepDefs {
             .andDo(print());
     }
 
+    @When("I delete the user {string}")
+    public void iDeleteTheUser(String username) throws Exception {
+        stepDefs.result = stepDefs.mockMvc.perform(
+                delete("/users/{username}", username)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
     @And("the profile does not contain the field {string}")
     public void theProfileDoesNotContainTheField(String field) throws Exception {
         stepDefs.result.andExpect(jsonPath("$." + field).doesNotExist());
@@ -99,6 +112,16 @@ public class UserProfileStepDefs {
         stepDefs.result
             .andExpect(jsonPath("$._embedded.users[*].username").value(hasItem(username)))
             .andExpect(jsonPath("$._embedded.users[*].email").value(not(hasItem(username + "@sample.app"))));
+    }
+
+    @And("the user {string} no longer exists")
+    public void theUserNoLongerExists(String username) {
+        assertThat(userRepository.existsById(username), is(false));
+    }
+
+    @And("the user {string} still exists")
+    public void theUserStillExists(String username) {
+        assertThat(userRepository.existsById(username), is(true));
     }
 
     private void updateProfile(String username, DataTable table) throws Exception {
