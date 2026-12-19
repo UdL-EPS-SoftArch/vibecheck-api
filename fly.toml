@@ -9,7 +9,7 @@ primary_region = 'fra'
 [build]
 
 [env]
-  JAVA_OPTS = '-Xmx256m -Xms64m'
+  JAVA_OPTS = '-Xmx256m -Xms64m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC'
   SERVER_FORWARD_HEADERS_STRATEGY = 'NATIVE'
   SPRING_PROFILES_ACTIVE = 'flyio,postgres'
   SEED_DEMO_EVENTS = 'true'

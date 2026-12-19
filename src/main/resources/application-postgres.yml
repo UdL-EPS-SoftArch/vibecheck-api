@@ -1,6 +1,6 @@
 spring:
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
 vibecheck:
   seed-events: ${SEED_DEMO_EVENTS:false}
