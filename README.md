@@ -36,6 +36,29 @@ Fly sets `SEED_DEMO_EVENTS=true`. PostgreSQL defaults to no samples when this va
 
 On a new database, check that `/events` lists ten samples. Register a test account through the web app, create an event and add a comment. After restarting the Fly machine, sign in again and check that the event and comment remain and no samples were duplicated. Data from the previous in-memory instance and local H2 files is not imported.
 
+## Deploy on Render
+
+The Dockerfile builds the jar and starts it with `JAVA_OPTS` and `SPRING_PROFILES_ACTIVE`. The server listens on `PORT` when the host sets it, and on 8080 otherwise. Fly.io keeps working unchanged.
+
+Create a Docker web service from this repository and set these environment variable names. Values are configured in the Render dashboard and are never stored in the repository.
+
+| Name | Required | Purpose |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | yes | Set to `flyio,postgres` |
+| `DATABASE_URL` | yes | PostgreSQL connection URI |
+| `ALLOWED_ORIGINS` | yes | Comma-separated origins allowed by CORS |
+| `DEFAULT_PASSWORD` | yes | Demo password; startup fails when empty |
+| `ADMIN_PASSWORD` | no | Creates the admin account when set |
+| `SEED_DEMO_EVENTS` | no | `true` inserts the sample events once |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | recommended | Set to `NATIVE`, as on Fly.io |
+| `JAVA_OPTS` | no | Optional JVM flags, for example `-Xmx256m -Xms64m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC` |
+
+`PORT` is set by Render and must not be configured manually.
+
+Keep-alive: the free tier stops a service after 15 minutes without incoming traffic, and the next request waits while it starts. Point an external uptime monitor at `GET /`. That path is public, returns the API root and does not query the database. Any HTTP response wakes the service.
+
+Known limit: the free tier spins down after 15 minutes without traffic. The first request after that can take a long time. Startup also depends on the database connection.
+
 ## Vision
 
 **For** Erasmus students **who want to** easily find and organize local activities, **the VibeCheck project is an** event management and social discovery platform **that allows** users to explore, create, and join student events on an interactive map. **Unlike other** general social media platforms or scattered messaging groups, VibeCheck provides a single centralized hub specifically tailored for the international student community.
