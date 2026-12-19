@@ -62,6 +62,20 @@ On a new database, check that `/events` lists ten samples. Register a test accou
 
 No admin exists unless a password is configured. Set the `ADMIN_PASSWORD` environment variable (or the `admin-password` property), at least 8 characters, to create the `admin` user at startup. Never commit the value. An account that already exists is not promoted or changed.
 
+## Custom controller and filters
+
+`AGENTS.md` asks for Spring Data REST repositories instead of manual controllers. These classes are deliberate exceptions, each covering something the repositories and event handlers do not.
+
+| Class | Why it exists | Covered by |
+| :--- | :--- | :--- |
+| `UserSuspensionController` | `suspended` is read-only in the JSON, so a user cannot change it by editing their own profile. Suspension is therefore a separate admin-only resource, `PUT` and `DELETE /users/{id}/suspension`. | `SuspendUser.feature` |
+| `ParticipationTransactionFilter` | Spring Data REST does not open a transaction around association updates. The filter runs the request in one, which keeps the row lock until commit so that simultaneous joins cannot exceed `maxParticipants`. | `JoinEvent.feature` |
+| `UsernameImmutabilityFilter` | The username is the primary key. The filter compares the request body with the URL and answers 400 when an update tries to change it, before the body is bound to the entity. | `EditProfile.feature` |
+
+## Deleting data that is in use
+
+Deleting a user who still owns events or comments, or a subcategory still used by an event, is rejected with 409 and nothing is removed. The related content has to be deleted first.
+
 ## Entities Model
 
 ```mermaid

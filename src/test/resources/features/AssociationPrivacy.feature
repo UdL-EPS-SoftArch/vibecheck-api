@@ -68,3 +68,24 @@ Feature: Protect creator and author associations
     Given I login as "luca" with password "password"
     When I change the event of the comment with content "Original comment" to the event titled "Welcome picnic"
     Then The response code is 403
+
+  Scenario: A student can search the events they attend
+    Given "luca" is registered for the event titled "Welcome picnic"
+    And I login as "luca" with password "password"
+    When I search the events attended by "luca"
+    Then The response code is 200
+    And the public events include "Welcome picnic"
+
+  Scenario: A student cannot search the events another student attends
+    Given "luca" is registered for the event titled "Welcome picnic"
+    And I login as "amina" with password "password"
+    When I search the events attended by "luca"
+    Then The response code is 200
+    And the public events list is empty
+
+  Scenario: An anonymous visitor cannot search the events a student attends
+    Given "luca" is registered for the event titled "Welcome picnic"
+    And I'm not logged in
+    When I search the events attended by "luca"
+    Then The response code is 200
+    And the public events list is empty

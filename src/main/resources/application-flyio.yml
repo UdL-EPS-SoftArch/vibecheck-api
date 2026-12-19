@@ -1,5 +1,5 @@
 allowed-origins: ${ALLOWED_ORIGINS}
-default-password: ${DEFAULT_PASSWORD}
+default-password: ${DEFAULT_PASSWORD:}
 
 server:
   port: 8080

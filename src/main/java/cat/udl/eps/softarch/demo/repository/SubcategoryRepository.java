@@ -12,6 +12,7 @@ import java.util.Optional;
 @RepositoryRestResource
 public interface SubcategoryRepository extends CrudRepository<Subcategory, Long>, PagingAndSortingRepository<Subcategory, Long> {
 
+    // Public on purpose: API clients look up a subcategory URI by name, e.g. the web E2E tests
     List<Subcategory> findByName(String name);
 
     @RestResource(exported = false)
