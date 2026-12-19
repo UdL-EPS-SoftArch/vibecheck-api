@@ -2,7 +2,7 @@ allowed-origins: ${ALLOWED_ORIGINS}
 default-password: ${DEFAULT_PASSWORD:}
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   address: 0.0.0.0
 
 logging:
