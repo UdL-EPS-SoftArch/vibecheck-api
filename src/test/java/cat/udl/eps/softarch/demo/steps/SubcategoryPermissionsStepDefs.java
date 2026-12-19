@@ -13,6 +13,8 @@ import java.util.Map;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
@@ -37,6 +39,29 @@ public class SubcategoryPermissionsStepDefs {
     @When("I create a subcategory named {string} without a category")
     public void iCreateASubcategoryWithoutACategory(String name) throws Exception {
         postSubcategory(Map.of("name", name));
+    }
+
+    @When("I view the subcategory named {string}")
+    public void iViewTheSubcategoryNamed(String name) throws Exception {
+        Long id = subcategoryRepository.findByName(name).get(0).getId();
+        stepDefs.result = stepDefs.mockMvc.perform(
+                get("/subcategories/{id}", id)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
+    }
+
+    @When("I rename the subcategory named {string} to {string}")
+    public void iRenameTheSubcategoryNamed(String name, String newName) throws Exception {
+        Long id = subcategoryRepository.findByName(name).get(0).getId();
+        stepDefs.result = stepDefs.mockMvc.perform(
+                patch("/subcategories/{id}", id)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(stepDefs.mapper.writeValueAsString(Map.of("name", newName)))
+                    .characterEncoding(StandardCharsets.UTF_8)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .with(AuthenticationStepDefs.authenticate()))
+            .andDo(print());
     }
 
     @When("I delete the subcategory named {string}")

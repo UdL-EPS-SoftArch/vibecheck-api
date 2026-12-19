@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 @Entity
 @Data
@@ -21,6 +22,8 @@ public class Subcategory extends UriEntity<Long> {
     private String name;
 
     @NotNull
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JsonIdentityReference(alwaysAsId = true)
     private Category category;
