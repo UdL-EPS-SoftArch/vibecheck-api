@@ -19,7 +19,7 @@ Feature: View profile
     When I view the profile of "luca"
     Then The response code is 200
     And the profile has username "luca"
-    And the profile has email "luca@sample.app"
+    And the profile does not contain the field "email"
     And the profile does not expose the password
 
   Scenario: An unauthenticated visitor cannot view a profile

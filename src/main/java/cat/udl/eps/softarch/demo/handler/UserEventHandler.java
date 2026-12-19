@@ -38,14 +38,14 @@ public class UserEventHandler {
     @HandleBeforeCreate
     public void handleUserPreCreate(User user) {
         user.setAdmin(false);
-        logger.info("Before creating: {}", user.toString());
+        logger.info("Before creating: {}", user.getUsername());
         encodeNewPassword(user);
     }
 
     @HandleBeforeSave
     public void handleUserPreSave(User user) {
         ensureSelfOrAdmin(user);
-        logger.info("Before updating: {}", user.toString());
+        logger.info("Before updating: {}", user.getUsername());
         encodeNewPassword(user);
     }
 
@@ -68,7 +68,7 @@ public class UserEventHandler {
     @HandleBeforeDelete
     public void handleUserPreDelete(User user) {
         ensureSelfOrAdmin(user);
-        logger.info("Before deleting: {}", user.toString());
+        logger.info("Before deleting: {}", user.getUsername());
     }
 
     private void ensureSelfOrAdmin(User user) {
@@ -80,27 +80,27 @@ public class UserEventHandler {
 
     @HandleBeforeLinkSave
     public void handleUserPreLinkSave(User user, Object o) {
-        logger.info("Before linking: {} to {}", user.toString(), o.toString());
+        logger.info("Before linking: {} to {}", user.getUsername(), o.getClass().getSimpleName());
     }
 
     @HandleAfterCreate
     public void handleUserPostCreate(User user) {
-        logger.info("After creating: {}", user.toString());
+        logger.info("After creating: {}", user.getUsername());
     }
 
     @HandleAfterSave
     public void handleUserPostSave(User user) {
-        logger.info("After updating: {}", user.toString());
+        logger.info("After updating: {}", user.getUsername());
     }
 
     @HandleAfterDelete
     public void handleUserPostDelete(User user) {
-        logger.info("After deleting: {}", user.toString());
+        logger.info("After deleting: {}", user.getUsername());
     }
 
     @HandleAfterLinkSave
     public void handleUserPostLinkSave(User user, Object o) {
-        logger.info("After linking: {} to {}", user.toString(), o.toString());
+        logger.info("After linking: {} to {}", user.getUsername(), o.getClass().getSimpleName());
     }
 
 }

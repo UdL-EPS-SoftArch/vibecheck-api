@@ -1,5 +1,6 @@
 package cat.udl.eps.softarch.demo.config;
 import cat.udl.eps.softarch.demo.domain.Category;
+import org.springframework.core.env.Environment;
 import cat.udl.eps.softarch.demo.domain.Subcategory;
 import cat.udl.eps.softarch.demo.domain.User;
 import cat.udl.eps.softarch.demo.repository.CategoryRepository;
@@ -21,7 +22,7 @@ public class DBInitialization {
     private static final String ADMIN_EMAIL = "admin@sample.app";
     private static final int MIN_PASSWORD_LENGTH = 8;
 
-    @Value("${default-password}")
+    @Value("${default-password:}")
     String defaultPassword;
 
     // Set through the ADMIN_PASSWORD environment variable. Without it there is no admin account.
@@ -35,17 +36,22 @@ public class DBInitialization {
     private final CategoryRepository categoryRepository;
     private final SubcategoryRepository subcategoryRepository;
 
+    private final Environment environment;
+
     public DBInitialization(
             UserRepository userRepository,
             CategoryRepository categoryRepository,
-            SubcategoryRepository subcategoryRepository) {
+            SubcategoryRepository subcategoryRepository,
+            Environment environment) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.subcategoryRepository = subcategoryRepository;
+        this.environment = environment;
     }
 
     @PostConstruct
     public void initializeDatabase() {
+        DefaultPasswordGuard.requireWhenDeployed(environment);
         initializeCategories();
         initializeAdmin();
 

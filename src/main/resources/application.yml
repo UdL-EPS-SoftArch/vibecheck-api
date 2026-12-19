@@ -1,5 +1,4 @@
 allowed-origins: http://localhost:3000
-default-password: password
 spring:
   profiles:
     default: local
