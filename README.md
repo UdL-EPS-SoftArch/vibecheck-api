@@ -19,6 +19,22 @@ Open a tab or click **Refresh** to reload users, events, participants, comments,
 
 The `test` profile uses a separate in-memory H2 database. The local database configuration does not change the deployment profile.
 
+## Fly.io and Neon PostgreSQL
+
+The API runs with `flyio,postgres` in `fly.toml`. Only the backend connects to PostgreSQL. The local desktop viewer stays disabled.
+
+### Before merging or deploying
+
+1. Ask the Fly.io app owner to stage a secret named `DATABASE_URL` for `vibecheck-api-udl` before the first deployment of this change. A push to main can trigger deployment. Use the direct PostgreSQL connection URI from the Neon production branch, including the database name and URL-encoded credentials. Keep this value out of Git, Vercel, screenshots and logs.
+2. Keep the existing `DEFAULT_PASSWORD`, `ALLOWED_ORIGINS` and optional `ADMIN_PASSWORD` settings. The database role needs permission to create and update tables in its schema. Use a dedicated database and back up any existing data before schema changes.
+3. Deploy the API. A missing or invalid connection stops startup. The driver uses port 5432 by default, verifies the server certificate and hostname with the Java trust store, and honors Neon's `channel_binding=require`. Hibernate uses `ddl-auto=update` for this project. Review schema changes before each release.
+
+### Sample data and verification
+
+Fly sets `SEED_DEMO_EVENTS=true`. PostgreSQL defaults to no samples when this variable is omitted. The first enabled startup inserts missing samples from the same ten-event list used locally. Existing titles are matched case-insensitively. The marker in `local_seed_history` is committed together with the inserts. Later starts keep edits and deletions. Turning off the flag leaves existing data intact.
+
+On a new database, check that `/events` lists ten samples. Register a test account through the web app, create an event and add a comment. After restarting the Fly machine, sign in again and check that the event and comment remain and no samples were duplicated. Data from the previous in-memory instance and local H2 files is not imported.
+
 ## Vision
 
 **For** Erasmus students **who want to** easily find and organize local activities, **the VibeCheck project is an** event management and social discovery platform **that allows** users to explore, create, and join student events on an interactive map. **Unlike other** general social media platforms or scattered messaging groups, VibeCheck provides a single centralized hub specifically tailored for the international student community.

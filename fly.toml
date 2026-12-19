@@ -11,7 +11,8 @@ primary_region = 'fra'
 [env]
   JAVA_OPTS = '-Xmx256m -Xms64m'
   SERVER_FORWARD_HEADERS_STRATEGY = 'NATIVE'
-  SPRING_PROFILES_ACTIVE = 'flyio'
+  SPRING_PROFILES_ACTIVE = 'flyio,postgres'
+  SEED_DEMO_EVENTS = 'true'
 
 [http_service]
   internal_port = 8080
