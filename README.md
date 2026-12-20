@@ -1,5 +1,9 @@
 # VibeCheck API
 
+**Live demo** · [Render API](https://vibecheck-api-n4ya.onrender.com/) · [Events JSON](https://vibecheck-api-n4ya.onrender.com/events) · [Explore events on Vercel](https://vibecheck-web-omega.vercel.app/events)
+
+The live API runs on [Render](#deploy-on-render). It uses the existing `flyio,postgres` Spring profiles. The Fly.io instructions below describe an alternative deployment.
+
 Backend REST service for the VibeCheck platform, built with Spring Boot.
 
 [![Open Issues](https://img.shields.io/github/issues-raw/UdL-EPS-SoftArch/vibecheck-api?logo=github)](https://github.com/orgs/UdL-EPS-SoftArch/projects/12)
@@ -48,7 +52,7 @@ The API runs with `flyio,postgres` in `fly.toml`. Only the backend connects to P
 
 ### Before merging or deploying
 
-1. Ask the Fly.io app owner to stage a secret named `DATABASE_URL` for `vibecheck-api-udl` before the first deployment of this change. A push to main can trigger deployment. Use the direct PostgreSQL connection URI from the Neon production branch, including the database name and URL-encoded credentials. Keep this value out of Git, Vercel, screenshots and logs.
+1. For a Fly.io deployment, ask the app owner to stage `DATABASE_URL` for `vibecheck-api-udl` before manually running the publish workflow on `main`. Use the direct PostgreSQL connection URI from the Neon production branch, including the database name and URL-encoded credentials. Keep this value out of Git, Vercel, screenshots and logs.
 2. Keep the existing `DEFAULT_PASSWORD`, `ALLOWED_ORIGINS` and optional `ADMIN_PASSWORD` settings. The database role needs permission to create and update tables in its schema. Use a dedicated database and back up any existing data before schema changes.
 3. Deploy the API. A missing or invalid connection stops startup. The driver uses port 5432 by default, verifies the server certificate and hostname with the Java trust store, and honors Neon's `channel_binding=require`. Hibernate uses `ddl-auto=validate` for the `postgres` profile, so startup fails if the schema does not match the entities. Review schema changes before each release.
 4. `validate` does not create tables. For a brand-new empty database, first start once with `SPRING_JPA_HIBERNATE_DDL_AUTO=update` to create the schema, then unset that variable so the `validate` default applies again.
